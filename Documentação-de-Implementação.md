@@ -70,7 +70,44 @@ Nessa seção, abordaremos os módulos customizados de maneira breve, algumas de
 - [menu.h](#menuh)
 
 ## Inicializacao.h
+O módulo de inicialização serve como uma espécie de ferramente de debug para o jogo. Sua única função é `tenta_iniciar`, descrita a seguir
+```
+void tenta_iniciar(bool teste, const char *descricao){
+    if (teste) return;
+
+    printf("Não foi possivel inicializar o(a) %s\n", descricao);
+    exit(1);
+}
+```
+Essencialmente, a ideia é que todas as funções de inicialização do Allegro5 que retornam `bools` tenham seus resultados passados diretamente para a função de `tenta_iniciar` que retorna `void` caso o valor seja positivo, e a inicialização tenha sido bem-sucedida, e caso contrário, printa que o elemento não foi inicializado corretamente e finaliza o jogo com erro.
+
 ## Display.h
+Esse módulo é responsável por criar a estrutura para o sistema visual do jogo. Ele gira em torno da criação, destruição e manipulação struct `DISPLAY`
+```
+typedef struct DISPLAY   {
+    ALLEGRO_DISPLAY* display;
+    ALLEGRO_BITMAP* buffer;
+    bool zoom;
+} DISPLAY;
+```
+As funções de inicialização e destruição do struct DISPLAY são
+```
+DISPLAY* iniciar_display();
+void finalizar_display(DISPLAY *display);
+```
+
+A função `iniciar_display()` aloca dinamicamente espaço para um struct DISPLAY, e guarda nele o display em fullscreen, e o buffer para desenho. O método `finalizar_display()` libera o espaço alocado no processo. 
+
+O sistema visual se baseia na criação de um buffer com a resolução original do jogo (224x256), aonde todas as mudanças são aplicadas diretamente. Assim, ao término da atualização visual, o buffer é redimensionado para o tamanho do display, em tela cheia, e seu conteúdo é passado para ele, por meio das funções
+
+```
+void pre_draw_display(DISPLAY *display);
+
+void pos_draw_display(DISPLAY *display, OVERLAY overlay, float zoom_atual, float zoom_max);
+```
+
+O método `pre_draw_display()` é chamado antes de qualquer alteração visual, e define o bitmap-alvo das funções de draw como o buffer, limpando-o. O método `pos_draw_display()` é chamado depois de qualquer alteração visual, e define o backbuffer-alvo como o display, chamando o método `desenha_buffer_e_overlay()` do módulo `overlay.h` para realizar os cálculos de redimensionamento. Por fim, realiza um flip no display, atualizando as informações visuais.
+
 ## Overlay.h
 ## Teclado.h
 ## Utilidades.h
