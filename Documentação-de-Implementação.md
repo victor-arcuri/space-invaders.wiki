@@ -277,7 +277,28 @@ void finalizar_sprites(SPRITES* sprites);
 O struct `SPRITE` guarda o bitmap do sprite, assim como suas dimensões. O struct `SPRITES` guarda a spritesheet utilizada e todos os sprites do jogo (inimigos, efeitos, fonte, disparos, etc...);
 
 A função `pegar_sprite()` recebe um spritesheet, as coordenadas e o tamanho do sprite desejado, e cria um struct `SPRITE` referente. A função `iniciar_sprites()` inicia o struct `SPRITES` dinamicamente, e define cada sprite necessário, utilizando o `pegar_sprite()`. A função `finalizar_sprites()` libera todo o espaço alocado dinamicamente.
+
 ## Texto.h
+Esse módulo tem como objetivo criar o sistema de fontes e textos, a partir dos sprites originais do jogo.
+
+```
+#define NUM_TECLAS 43
+typedef struct {
+    ALLEGRO_BITMAP* teclas[NUM_TECLAS];
+} FONTE;
+
+FONTE* iniciar_fonte(SPRITES* sprite);
+
+void finalizar_fonte(FONTE* fonte);
+
+void desenhar_texto(char* texto, FONTE* fonte, int starting_x, int starting_y, int spacing);
+
+bool typewrite(char* texto, FONTE* fonte,  int x, int y, int spacing, int *contador, int *delay_atual, int* delay_max);
+```
+O struct `FONTE` guarda os `bitmaps` de cada tecla possível de ser convertida em texto, tendo sua inicialização e finalização lidadas pelas funções `iniciar_fonte()` e `finalizar_fonte()`. 
+
+A função `desenhar_texto()` recebe uma string, uma fonte, posições iniciais e mais algumas variáveis de contagem, e com isso, cria texto na tela na posição desejada. A função `typewrite()` funciona de modo similar, porém cria uma animação do texto aparecendo um caractere por vez.
+
 ## Canhao.h
 ## Nave.h
 ## Barreira.h
