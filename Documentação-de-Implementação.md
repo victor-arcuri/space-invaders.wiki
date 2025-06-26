@@ -194,6 +194,41 @@ float intervalo_aleatorio_float(float min, float max);
 ALLEGRO_BITMAP* gerar_mask_com_alpha(ALLEGRO_BITMAP* bitmap_original);
 ```
 ## Sons.h
+Esse módulo tem como objetivo principal inicializar as `samples` e as `streams` de áudio do jogo
+
+```
+typedef struct{
+    ALLEGRO_SAMPLE* arcade_ligando;
+    ALLEGRO_SAMPLE* arcade_desligando;
+
+    ALLEGRO_SAMPLE* canhao_tiro;
+    ALLEGRO_SAMPLE* canhao_explosao;
+
+    ALLEGRO_SAMPLE* nave_misterio;
+    ALLEGRO_SAMPLE* nave_explosao;
+    ALLEGRO_SAMPLE** nave_movimento;
+    
+    ALLEGRO_SAMPLE* nova_vida;
+
+    ALLEGRO_AUDIO_STREAM* estatica_arcade;
+
+} AUDIO;
+
+ALLEGRO_SAMPLE* pegar_audio_sample(char* arquivo);
+
+AUDIO* iniciar_audio();
+
+void finalizar_audio(AUDIO* audio);
+
+ALLEGRO_AUDIO_STREAM* pegar_audio_stream(char* arquivo);
+```
+
+O struct `AUDIO` guarda as `streams` e as `samples` do jogo, de modo que possam ser acessadas de qualquer parte do código.
+
+A função `pegar_audio_sample()`recebe um arquivo e, se for uma sample válida, converte-o em `ALLEGRO_SAMPLE`. A função `pegar_audio_stream()` segue a mesma lógica, porém para `streams`. 
+
+Os métodos `iniciar_audio()` e `finalizar_audio(AUDIO* audio)` cuidam da alocação dinâmica e de pegar as `samples` e `streams` e guardá-las na instância alocada da struct `AUDIO`.
+
 ## Sprites.h
 ## Texto.h
 ## Canhao.h
