@@ -168,6 +168,31 @@ Dessa forma, é garantido que toda tecla que foi pressionada terá seu tratament
 No código, sempre que se deseja verificar o estado de uma tecla, apenas se utiliza `teclado->teclas[tecla]` e compara seu valor.
 
 ## Utilidades.h
+Esse módulo apresenta apenas algumas structs e funções úteis para o código em geral, utilizadas em vários outros
+```
+# Struct de Hitbox
+typedef struct {
+    int x1, y1, x2, y2;
+} HITBOX;
+
+# Função de suavização senoidal, para fins de interpolação
+float ease_in_out_sine(float t);
+
+# Função de suavização quadrática, para fins de interpolação
+float ease_in_quad(float t);
+
+# Função de colisão, que verifica a sobreposição de duas hitboxs
+bool colisao(HITBOX hitbox1, HITBOX hitbox2);
+
+# Função para gerar número inteiro aleatório em intervalo (extremidades inclusivas)
+int intervalo_aleatorio(int min, int max);
+
+# Função para gerar float aleatório em intervalo (extremidades inclusivas)
+float intervalo_aleatorio_float(float min, float max);
+
+# Função que transforma um bitmap em uma máscara, removendo o fundo preto do sprite
+ALLEGRO_BITMAP* gerar_mask_com_alpha(ALLEGRO_BITMAP* bitmap_original);
+```
 ## Sons.h
 ## Sprites.h
 ## Texto.h
