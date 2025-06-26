@@ -106,10 +106,67 @@ void pre_draw_display(DISPLAY *display);
 void pos_draw_display(DISPLAY *display, OVERLAY overlay, float zoom_atual, float zoom_max);
 ```
 
-O método `pre_draw_display()` é chamado antes de qualquer alteração visual, e define o bitmap-alvo das funções de draw como o buffer, limpando-o. O método `pos_draw_display()` é chamado depois de qualquer alteração visual, e define o backbuffer-alvo como o display, chamando o método `desenha_buffer_e_overlay()` do módulo `overlay.h` para realizar os cálculos de redimensionamento. Por fim, realiza um flip no display, atualizando as informações visuais.
+O método `pre_draw_display()` é chamado antes de qualquer alteração visual, e define o bitmap-alvo das funções de draw como o buffer, limpando-o. O método `pos_draw_display()` é chamado depois de qualquer alteração visual, e define o backbuffer-alvo como o display, chamando o método `desenha_buffer_e_overlay()` do módulo `overlay.h` para realizar os cálculos de redimensionamento e aplicação do overlay. Por fim, realiza um flip no display, atualizando as informações visuais.
+
+O método a seguir é responsável por aplicar as cores no jogo
+
+```
+void cria_faixas_coloridas();
+```
+
+O jogo original era feito sem cores, em preto e branco, e nos arcades, pedaços de um tipo de plástico filme coloridos eram colocados sobre a tela, de modo a simular coloração. Assim, certas partes da tela, tinham sempre a mesma cor (geralmente a nave mistério vermelha, as barreiras e o canhão verdes, os textos inferiores brancos, etc). Para simular esse efeito, a função desenha  `primitives` coloridos em modo de blending com transparência, permitindo que certas regiões da tela tenham cores específicas.
 
 ## Overlay.h
+Esse módulo tem como objetivo principal a criação de um overlay sobre a tela, de modo a simular um arcade, além de calcular a posição do buffer dentro desse overlay, e redimensioná-lo. Seu funcionamento se resume a manipulação de dois structs
+```
+typedef struct {
+    ALLEGRO_BITMAP* bitmap;
+    int img_w, img_h;
+    int tela_w, tela_h;
+    int tela_x, tela_y;
+} OVERLAY;
+
+typedef struct {
+    OVERLAY overlay_original;
+} OVERLAYS;
+
+```
+A ideia original do projeto era criar um sistema em que fosse possível personalizar o arcade, podendo alterar os overlays em uma espécie de "loja". Apesar da ideia ter sido descontinuada, o sistema foi criado em cima disso, com o struct `OVERLAY` sendo utilizado para representar cada um (dimensões, posicionamento, sprite, etc), e struct `OVERLAYS` para guardar todos os overlays.
+
+As funções a seguir são responsáveis por criar e deletar os overlays, alocando e removendo espaço de memória dinamicamente.
+```
+OVERLAYS* iniciar_overlays();
+void finalizar_overlays(OVERLAYS* overlays);
+```
+
+O método a seguir é responsável por aplicar o overlay, calculando detalhes de posicionamento e redimensionamento.
+```
+void desenha_buffer_e_overlay(OVERLAY overlay, struct DISPLAY* display, float zoom_atual, float zoom_max);
+```
+Um fator importante desse método é a passagem de variáveis de zoom. Para realizar animações de zoom, simulando proximidade e afastamento do arcade, uma função de interpolação é aplicada, fazendo o buffer e o overlay serem desenhados com posicionamento correto e tamanho correto mediante alguns cálculos envolvendo a intepolação.
+
 ## Teclado.h
+Esse módulo tem como objetivo a criação de um sistema de verificação input mais preciso, por meio do struct
+```
+typedef struct {
+    unsigned char teclas[ALLEGRO_KEY_MAX];
+} TECLADO;
+```
+Como nos útlimos módulos, apresenta também funções de inicialização e finalização envolvendo alocação dinâmica de memória, então, para fins de evitar repetição, funções assim serão omitidas desse ponto em diante.
+
+O sistema do teclado funciona a partir da função
+```
+void atualizar_teclado(ALLEGRO_EVENT* evento, TECLADO* teclado);
+```
+Essa função espera por atualizações no `event queue`, e realiza diferentes tratativas dependendo do tipo de evento recebido, por meio de um sistema de bitmask:
+- **ALLEGRO_EVENT_KEY_DOWN**: define a tecla no struct `TECLADO` como `pressionada` e `não processada` (bitmask)
+- **ALLEGRO_EVENT_KEY_UP**: define a tecla no struct `TECLADO` como `não pressionada`, porém seu estado de `processamento` continua (bitmask)
+- **ALLEGRO_EVENT_TIMER**: define cada tecla no struct `TECLADO` como `processada`, sem alterar seu estado de `pressionamento` (bitmask)
+
+Dessa forma, é garantido que toda tecla que foi pressionada terá seu tratamento, mesmo que não no frame atual. 
+
+No código, sempre que se deseja verificar o estado de uma tecla, apenas se utiliza `teclado->teclas[tecla]` e compara seu valor.
+
 ## Utilidades.h
 ## Sons.h
 ## Sprites.h
