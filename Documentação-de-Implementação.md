@@ -300,6 +300,68 @@ O struct `FONTE` guarda os `bitmaps` de cada tecla possível de ser convertida e
 A função `desenhar_texto()` recebe uma string, uma fonte, posições iniciais e mais algumas variáveis de contagem, e com isso, cria texto na tela na posição desejada. A função `typewrite()` funciona de modo similar, porém cria uma animação do texto aparecendo um caractere por vez.
 
 ## Canhao.h
+Esse módulo consiste em tudo relacionado ao canhão controlado ao jogador, desde sua lógica, até animação e visual.
+```
+typedef struct CANHAO {
+    int x, y;
+    SPRITE sprite;
+    TIRO tiro;
+    HITBOX hitbox;
+    int vidas;
+    bool ativo;
+    bool acertado;
+    SPRITE acertado_sprites[2];
+    int acertado_frame;
+    int acertado_contador_max;
+    int acertado_contador_atual;
+    int acertado_ciclos;
+
+} CANHAO;
+
+CANHAO* iniciar_canhao(SPRITES* sprites);
+void atualizar_canhao(AUDIO* audio, CANHAO* canhao, TECLADO* teclado, NAVES* naves,BARREIRA* barreiras, bool* perdeu_jogo);
+void draw_canhao(CANHAO* canhao);
+void finalizar_canhao(CANHAO* canhao);
+void canhao_acertado(CANHAO* canhao,AUDIO* audio);
+```
+O principal alvo de manipulação desse módulo é o struct `CANHAO`, que guarda uma série de informações a respeito do canhão (posição, hitbox, sprite, vidas, se está ativo, se foi acertado, e informações para animação)
+
+Funções de desenho, inicialização e finalização à parte, por serem auto-explicativas, a função `atualizar_canhao()` atualiza a lógica do canhão, verificando inputs para movimento e para disparo. A função `canhao_acertado()` é chamada pelos aliens quando acertam o canhão com um disparto. Essa função é reponsável por diminuir uma vida do canhão, e definir sua animação de explosão para começar no proximo `draw_canhao()`
+
+As funções e structs relacionados ao disparo são
+```
+typedef struct {
+    int x, y;
+    SPRITE sprite[2];
+    int frame;
+    bool ativo;
+    int vel_y;
+    bool explodindo;
+    int count;
+    int count_max;
+    HITBOX hitbox;
+    bool acertou;
+    int contagem_tiros;
+    int tiro_colisao_x;
+    int tiro_colisao_y;
+} TIRO;
+
+void disparar_tiro_canhao(CANHAO* canhao, AUDIO* audio);
+void atualizar_tiro_canhao(CANHAO* canhao);
+void tiro_colidiu(CANHAO* canhao);
+void tiro_terminou_colisao(CANHAO* canhao);
+void draw_tiro_canhao(CANHAO* canhao);
+void checa_nave_misterio(CANHAO* canhao, NAVES* naves, AUDIO* audio);
+void verifica_colisao_barreira_tiro_canhao(CANHAO* canhao, BARREIRA* barreiras);
+```
+Essencialmente, todas essas funções manipulam o struct `TIRO`. 
+
+Como o canhão só pode disparar um tiro por vez, ele é iniciado apenas uma vez, junto ao canhão, e apenas se torna inativo quando colide ou sai da tela. Quando é disparado pela função `disparar_tiro_canhao()` é redefinido a partir da posição do canhao, e volta a ser ativo. 
+
+A função `atualizar_tiro_canhao()` atualiza sua lógica de movimento. Caso a colisão seja detectada por um alien, a função `tiro_colidiu()` e chamada, e o tiro é desativado e o alien é derrotado. Ao término da animação de morte do alien, a função `tiro_terminou_colisao()` é chamada, para permitir que o tiro seja disparado novamente. 
+
+As funções `checa_nave_misterio()` e `verifica_colisao_barreira_tiro_canhao()` são responsáveis por verificar e tratar da colisão do tiro com a nave mistério e com as barreiras.
+
 ## Nave.h
 ## Barreira.h
 ## Pontos.h
