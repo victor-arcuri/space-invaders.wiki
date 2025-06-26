@@ -1,1 +1,1 @@
-O projeto foi criado na linguagem `C`, utilizando quase que em sua totalidade a biblioteca `Allegro5`. Além disso, um arquivo de texto `.txt` foi utilizadoa para registrar o highscore, e um `Makefile` é responsável por compilar todo o projeto e fazer a build final.
+O projeto foi criado na linguagem `C`, utilizando quase que em sua totalidade a biblioteca `Allegro5`. Além disso, um arquivo de texto `.txt` foi utilizado para registrar o highscore, e um `Makefile` é responsável por compilar todo o projeto e fazer a build final.
