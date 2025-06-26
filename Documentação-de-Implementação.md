@@ -230,6 +230,53 @@ A função `pegar_audio_sample()`recebe um arquivo e, se for uma sample válida,
 Os métodos `iniciar_audio()` e `finalizar_audio(AUDIO* audio)` cuidam da alocação dinâmica e de pegar as `samples` e `streams` e guardá-las na instância alocada da struct `AUDIO`.
 
 ## Sprites.h
+Esse módulo tem como objetivo inicializar os `sprites` utilizados no jogo
+```
+typedef struct {
+    ALLEGRO_BITMAP* bitmap;
+    
+    int width, height;
+
+} SPRITE;
+
+typedef struct {
+    ALLEGRO_BITMAP* _og_sheet;
+    
+    SPRITE canhao;
+
+    SPRITE nave_1[2];
+    SPRITE nave_2[2];
+    SPRITE nave_3[2];
+
+    SPRITE nave_misterio[2];
+
+    SPRITE tiro_canhao[2];
+
+    SPRITE nave_explosao;
+
+    SPRITE tiro_1[4];
+    SPRITE tiro_2[4];
+    SPRITE tiro_3[4];
+    SPRITE tiro_explosao;
+
+    SPRITE barreira;
+
+    SPRITE teclas[43];
+
+    SPRITE canhao_acertado[2];
+
+
+} SPRITES;
+
+SPRITE pegar_sprite(ALLEGRO_BITMAP* spritesheet, int x, int y, int w, int h);
+
+SPRITES* iniciar_sprites();
+
+void finalizar_sprites(SPRITES* sprites);
+```
+O struct `SPRITE` guarda o bitmap do sprite, assim como suas dimensões. O struct `SPRITES` guarda a spritesheet utilizada e todos os sprites do jogo (inimigos, efeitos, fonte, disparos, etc...);
+
+A função `pegar_sprite()` recebe um spritesheet, as coordenadas e o tamanho do sprite desejado, e cria um struct `SPRITE` referente. A função `iniciar_sprites()` inicia o struct `SPRITES` dinamicamente, e define cada sprite necessário, utilizando o `pegar_sprite()`. A função `finalizar_sprites()` libera todo o espaço alocado dinamicamente.
 ## Texto.h
 ## Canhao.h
 ## Nave.h
