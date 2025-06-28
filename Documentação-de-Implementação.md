@@ -418,8 +418,6 @@ void criar_nave_misterio(NAVES* naves, AUDIO* audio);
 
 void atualizar_nave_misterio(NAVES* naves, CANHAO* canhao, PONTOS* pontos, AUDIO* audio);
 
-void verifica_colisao_barreira(TIROS_NAVE* tiros, BARREIRA* barreiras);
-
 void naves_animacao_spawn(NAVES* naves, DISPLAY* display, OVERLAY overlay_atual, float zoom_atual, float zoom_max);
 ```
 
@@ -435,19 +433,55 @@ void draw_naves(NAVES* naves);
 
 void naves_animacao_spawn(NAVES* naves, DISPLAY* display, OVERLAY overlay_atual, float zoom_atual, float zoom_max);
 ```
-Ambas as funções são responsáveis por desenhar os aliens e suas animações de explosão. A função `naves_animacao_spawn()` realiza 
+Ambas as funções são responsáveis por desenhar os aliens e suas animações de explosão. A função `naves_animacao_spawn()` realiza a animação de surgimento das naves ao início de cada partida.
+
 Funções de atualização de lógica:
 ```
 void atualizar_naves(AUDIO* audio, NAVES* naves, CANHAO* canhao, SPRITES* sprites, BARREIRA* barreiras, LINHA* linha, PONTOS* pontos, bool* 
 
 perdeu_jogo, bool* venceu_jogo);
-
+void criar_nave_misterio(NAVES* naves, AUDIO* audio);
 void atualizar_nave_misterio(NAVES* naves, CANHAO* canhao, PONTOS* pontos, AUDIO* audio);
 
 ```
+As funções atualizam a lógica de movimento e colisão das naves comuns e da nave mistério. No caso das naves comuns, elas se movem no sentido horizontal, alterando a direção sempre que atigem os limites da tela. Além disso, sempre que atingem esse limite, dessem horizontalmente, se aproximando do jogador. A nave mistério aparece a cada 15 disparos do jogador, surgindo ou no canto direito e indo para o esquerdo, ou o contrário, aleatoriamente.
+
+Em relação aos disparos:
+
+```
+
+typedef struct {
+    int x,y,w,h;
+    bool ativo;
+    HITBOX hitbox;
+    SPRITE sprites[5];
+    int frame;
+    int contador_explosao_max;
+    int contador_explosao_atual;
+    bool acertado;
+    int colisao_x, colisao_y;
+} TIRO_NAVE;
 
 
+typedef struct {
+    int tiros_ativos;
+    int tiros_max;
+    TIRO_NAVE* tiros;
+} TIROS_NAVE;
 
+IROS_NAVE* iniciar_tiros_nave();
+
+void finalizar_tiros_nave(TIROS_NAVE* tiros);
+
+void tenta_disparar_nave(TIROS_NAVE* tiros, NAVE nave, SPRITES* sprites);
+
+void atualizar_tiros_nave(TIROS_NAVE* tiros, CANHAO* canhao, BARREIRA* barreira, LINHA* linha,AUDIO* audio);
+
+void draw_tiros_nave(TIROS_NAVE* tiros);
+
+void verifica_colisao_barreira(TIROS_NAVE* tiros, BARREIRA* barreiras);
+
+```
 
 ## Barreira.h
 ## Pontos.h
