@@ -363,6 +363,92 @@ A função `atualizar_tiro_canhao()` atualiza sua lógica de movimento. Caso a c
 As funções `checa_nave_misterio()` e `verifica_colisao_barreira_tiro_canhao()` são responsáveis por verificar e tratar da colisão do tiro com a nave mistério e com as barreiras.
 
 ## Nave.h
+Esse módulo tem como objetivo principal a implementação de todas as mecânicas envolvendo as naves inimigas dos invasores, sua lógica de movimento, disparo, renderização visual, colisão, etc...
+
+```
+typedef enum {
+    NAVE_1 = 1,
+    NAVE_2 = 2,
+    NAVE_3 = 3,
+    MISTERIO = 4,
+} TIPO;
+
+typedef struct {
+    int x,y,w,h;
+    int frame;
+    TIPO tipo;
+    SPRITE sprites[3];
+    bool viva;
+    HITBOX hitbox;
+    bool acertou;
+} NAVE;
+
+typedef struct {
+    int vel_x, vel_y;
+    NAVE naves[5][11];
+    NAVE nave_misterio;
+    int delay_movimento;
+    int contador_movimento;
+    int total_vivas;
+    int min_delay, max_delay;
+    int explosao_contador_atual,explosao_contador_max;
+    bool em_movimento;
+    int delay_movimento_misterio;
+    int contador_movimento_misterio;
+    int dir_nave_misterio;
+    int misterio_explosao_contador, misterio_explosao_contador_max;
+    float velocidade_jogo;
+    bool stun;
+    TIROS_NAVE* tiros;
+    int audio_movimento_contagem;
+
+} NAVES;
+
+NAVES* iniciar_naves(SPRITES* sprites, float velocidade_jogo);
+
+void draw_nave(NAVE nave);
+
+void draw_naves(NAVES* naves);
+
+void atualizar_naves(AUDIO* audio, NAVES* naves, CANHAO* canhao, SPRITES* sprites, BARREIRA* barreiras, LINHA* linha, PONTOS* pontos, bool* perdeu_jogo, bool* venceu_jogo);
+
+void finalizar_naves(NAVES* naves);
+
+void criar_nave_misterio(NAVES* naves, AUDIO* audio);
+
+void atualizar_nave_misterio(NAVES* naves, CANHAO* canhao, PONTOS* pontos, AUDIO* audio);
+
+void verifica_colisao_barreira(TIROS_NAVE* tiros, BARREIRA* barreiras);
+
+void naves_animacao_spawn(NAVES* naves, DISPLAY* display, OVERLAY overlay_atual, float zoom_atual, float zoom_max);
+```
+
+Pela quantidade maior de métodos e funções, uma descrição superficial será dada para função ou método.
+
+A estrutura desse módulo segue a dos outros, com métodos de desenho, atualização da lógica de movimento e colisão, inicialização e finalização. Cada nave inimiga é representada por uma instância do struct `NAVE`, que guarda seu tipo dentre as três naves clássicas (além da nave mistério), sua posição, seus sprites, sua hitbox, se está viva ou morta, etc. Todas as naves são encapsuladas pelo struct `NAVES`, que guarda informações a respeito dos timings de movimento, da quantidade de naves vivas, frames de animação, etc. Praticamente todas as funções relacionadas às naves manipulam, de certa forma, ambos os structs.
+
+Funções de desenho:
+```
+void draw_nave(NAVE nave);
+
+void draw_naves(NAVES* naves);
+
+void naves_animacao_spawn(NAVES* naves, DISPLAY* display, OVERLAY overlay_atual, float zoom_atual, float zoom_max);
+```
+Ambas as funções são responsáveis por desenhar os aliens e suas animações de explosão. A função `naves_animacao_spawn()` realiza 
+Funções de atualização de lógica:
+```
+void atualizar_naves(AUDIO* audio, NAVES* naves, CANHAO* canhao, SPRITES* sprites, BARREIRA* barreiras, LINHA* linha, PONTOS* pontos, bool* 
+
+perdeu_jogo, bool* venceu_jogo);
+
+void atualizar_nave_misterio(NAVES* naves, CANHAO* canhao, PONTOS* pontos, AUDIO* audio);
+
+```
+
+
+
+
 ## Barreira.h
 ## Pontos.h
 ## Hud.h
